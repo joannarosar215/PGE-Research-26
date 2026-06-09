@@ -1,0 +1,1450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PGE Wind Fleet Reference</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --surface2: #1c2128;
+    --border: #30363d;
+    --accent: #2da44e;
+    --accent2: #79c0ff;
+    --accent3: #ffa657;
+    --text: #e6edf3;
+    --text-muted: #8b949e;
+    --text-dim: #484f58;
+    --pge-green: #2da44e;
+    --wind: #58a6ff;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'IBM Plex Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2rem;
+  }
+
+  header {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 1.5rem;
+    margin-bottom: 2rem;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .logo-area h1 {
+    font-size: 1.6rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+
+  .logo-area h1 span {
+    color: var(--pge-green);
+  }
+
+  .logo-area p {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    font-family: 'IBM Plex Mono', monospace;
+    margin-top: 0.25rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .stats-bar {
+    display: flex;
+    gap: 2rem;
+  }
+
+  .stat {
+    text-align: right;
+  }
+
+  .stat-value {
+    font-size: 1.4rem;
+    font-weight: 700;
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--accent2);
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-top: 0.2rem;
+  }
+
+  .section-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.68rem;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 2.5rem;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+  }
+
+  thead tr {
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+  }
+
+  thead th {
+    padding: 0.75rem 1rem;
+    text-align: left;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+  }
+
+  tbody tr:last-child {
+    border-bottom: none;
+  }
+
+  tbody tr:hover {
+    background: var(--surface2);
+  }
+
+  td {
+    padding: 0.85rem 1rem;
+    vertical-align: top;
+    line-height: 1.45;
+    color: var(--text);
+  }
+
+  td:first-child {
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .site-name {
+    color: var(--text);
+  }
+
+  .phase-tag {
+    display: inline-block;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 0.1rem 0.4rem;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.64rem;
+    color: var(--text-muted);
+    margin-left: 0.4rem;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+
+  .turbine-model {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.78rem;
+    color: var(--accent2);
+  }
+
+  .turbine-count {
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    margin-top: 0.2rem;
+  }
+
+  .mw-value {
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 600;
+    color: var(--accent);
+    font-size: 0.9rem;
+  }
+
+  .mw-note {
+    color: var(--text-muted);
+    font-size: 0.72rem;
+    margin-top: 0.2rem;
+    line-height: 1.3;
+  }
+
+  .owner-main {
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .owner-note {
+    color: var(--text-muted);
+    font-size: 0.74rem;
+    margin-top: 0.2rem;
+    line-height: 1.3;
+  }
+
+  .location-text {
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  .location-sub {
+    color: var(--text-muted);
+    font-size: 0.74rem;
+    margin-top: 0.2rem;
+  }
+
+  .year-badge {
+    display: inline-block;
+    background: rgba(45,164,78,0.12);
+    border: 1px solid rgba(45,164,78,0.25);
+    color: var(--pge-green);
+    border-radius: 3px;
+    padding: 0.1rem 0.45rem;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    font-weight: 600;
+  }
+
+  .ppa-tag {
+    display: inline-block;
+    background: rgba(255,166,87,0.12);
+    border: 1px solid rgba(255,166,87,0.25);
+    color: var(--accent3);
+    border-radius: 3px;
+    padding: 0.08rem 0.4rem;
+    font-size: 0.65rem;
+    font-family: 'IBM Plex Mono', monospace;
+    margin-left: 0.3rem;
+    vertical-align: middle;
+  }
+
+  .owned-tag {
+    display: inline-block;
+    background: rgba(45,164,78,0.12);
+    border: 1px solid rgba(45,164,78,0.25);
+    color: var(--pge-green);
+    border-radius: 3px;
+    padding: 0.08rem 0.4rem;
+    font-size: 0.65rem;
+    font-family: 'IBM Plex Mono', monospace;
+    margin-left: 0.3rem;
+    vertical-align: middle;
+  }
+
+  .co-tag {
+    display: inline-block;
+    background: rgba(88,166,255,0.1);
+    border: 1px solid rgba(88,166,255,0.25);
+    color: var(--wind);
+    border-radius: 3px;
+    padding: 0.08rem 0.4rem;
+    font-size: 0.65rem;
+    font-family: 'IBM Plex Mono', monospace;
+    margin-left: 0.3rem;
+    vertical-align: middle;
+  }
+
+  .ref-section {
+    margin-top: 2rem;
+  }
+
+  .ref-list {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 2rem 0;
+    counter-reset: ref-counter;
+  }
+
+  .ref-list li {
+    counter-increment: ref-counter;
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    padding: 0.55rem 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.82rem;
+    line-height: 1.45;
+  }
+
+  .ref-list li:last-child {
+    border-bottom: none;
+  }
+
+  .ref-list li::before {
+    content: counter(ref-counter);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem;
+    font-weight: 600;
+    color: var(--text-dim);
+    min-width: 1.4rem;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .ref-source {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--accent2);
+    background: rgba(121,192,255,0.08);
+    border: 1px solid rgba(121,192,255,0.18);
+    border-radius: 3px;
+    padding: 0.1rem 0.4rem;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .ref-list a {
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .ref-list a:hover {
+    color: var(--accent2);
+    text-decoration: underline;
+  }
+
+  .total-row {
+    background: var(--surface2) !important;
+  }
+
+  .total-row td {
+    border-top: 2px solid var(--border);
+    font-weight: 700;
+    padding-top: 1rem;
+  }
+
+  .total-row .mw-value {
+    font-size: 1rem;
+    color: var(--accent);
+  }
+
+  .note {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent3);
+    border-radius: 4px;
+    padding: 0.75rem 1rem;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin-bottom: 2rem;
+    line-height: 1.55;
+  }
+
+  .note strong {
+    color: var(--accent3);
+  }
+
+  /* MAP */
+  #map {
+    width: 100%;
+    height: 480px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 2.5rem;
+    background: var(--surface);
+  }
+
+  .leaflet-popup-content-wrapper {
+    background: var(--surface2) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 6px !important;
+    color: var(--text) !important;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.5) !important;
+  }
+
+  .leaflet-popup-tip {
+    background: var(--surface2) !important;
+  }
+
+  .leaflet-popup-content {
+    margin: 10px 14px !important;
+    font-family: 'IBM Plex Sans', sans-serif !important;
+    font-size: 0.78rem !important;
+    line-height: 1.5 !important;
+    color: var(--text) !important;
+  }
+
+  .popup-title {
+    font-weight: 700;
+    font-size: 0.88rem;
+    color: var(--accent2);
+    margin-bottom: 5px;
+  }
+
+  .popup-row {
+    display: flex;
+    gap: 0.4rem;
+    margin-top: 3px;
+  }
+
+  .popup-label {
+    color: var(--text-muted);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    min-width: 62px;
+    padding-top: 1px;
+  }
+
+  .popup-val {
+    color: var(--text);
+    font-size: 0.75rem;
+  }
+
+  .popup-mw {
+    font-family: 'IBM Plex Mono', monospace;
+    font-weight: 700;
+    color: var(--accent);
+    font-size: 0.85rem;
+  }
+
+  .marker-owned { filter: hue-rotate(0deg); }
+  .marker-coowned { filter: hue-rotate(200deg); }
+  .marker-ppa { filter: hue-rotate(30deg); }
+
+  .map-legend {
+    display: flex;
+    gap: 1.25rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.75rem;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  .legend-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: 5px;
+    vertical-align: middle;
+  }
+
+  /* OVERVIEW SECTION */
+  .overview-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .overview-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem 1.1rem;
+  }
+
+  .overview-card--wide {
+    grid-column: 1 / -1;
+  }
+
+  .overview-card-title {
+    font-size: 0.72rem;
+    font-family: 'IBM Plex Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--accent2);
+    font-weight: 600;
+    margin-bottom: 0.65rem;
+  }
+
+  .overview-card p {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+
+  .overview-card p strong {
+    color: var(--text);
+  }
+
+  .overview-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .overview-list li {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    line-height: 1.5;
+    padding: 0.3rem 0;
+    border-bottom: 1px solid var(--border);
+    padding-left: 0.85rem;
+    position: relative;
+  }
+
+  .overview-list li:last-child {
+    border-bottom: none;
+  }
+
+  .overview-list li::before {
+    content: '›';
+    position: absolute;
+    left: 0;
+    color: var(--pge-green);
+    font-weight: 700;
+  }
+
+  .overview-list li strong {
+    color: var(--text);
+  }
+
+  /* CAPEX BARS */
+  .capex-bar-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-top: 0.25rem;
+  }
+
+  .capex-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .capex-year {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.68rem;
+    color: var(--text-muted);
+    min-width: 2.5rem;
+    text-align: right;
+  }
+
+  .capex-bar-bg {
+    flex: 1;
+    background: var(--surface2);
+    border-radius: 3px;
+    height: 22px;
+    overflow: hidden;
+  }
+
+  .capex-bar {
+    height: 100%;
+    background: linear-gradient(90deg, rgba(45,164,78,0.7), rgba(45,164,78,0.4));
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    padding-left: 0.6rem;
+    font-size: 0.68rem;
+    font-family: 'IBM Plex Mono', monospace;
+    color: var(--text);
+    white-space: nowrap;
+    transition: width 0.4s ease;
+  }
+
+  .capex-bar--pipeline {
+    background: linear-gradient(90deg, rgba(255,159,67,0.6), rgba(255,159,67,0.3));
+  }
+
+  @media (max-width: 640px) {
+    body { padding: 1rem; }
+    .stats-bar { gap: 1rem; }
+    .stat-value { font-size: 1.1rem; }
+    #map { height: 320px; }
+  }
+</style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+</head>
+<body>
+
+<header>
+  <div class="logo-area">
+    <h1>PGE <span>Renewable Fleet</span> Reference</h1>
+    <p>Portland General Electric · Wind · Solar PV · Battery Storage</p>
+  </div>
+  <div class="stats-bar">
+    <div class="stat">
+      <div class="stat-value">~1,390</div>
+      <div class="stat-label">Wind MW (PGE share)</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value">~160</div>
+      <div class="stat-label">Solar MW (operational)</div>
+    </div>
+    <div class="stat">
+      <div class="stat-value">492</div>
+      <div class="stat-label">BESS MW (operational)</div>
+    </div>
+  </div>
+</header>
+
+<div class="section-label">Company Overview</div>
+
+<div class="overview-grid">
+
+  <div class="overview-card overview-card--wide">
+    <div class="overview-card-title">About Portland General Electric</div>
+    <p>PGE is an integrated energy company that generates, transmits, and distributes electricity. Founded in 1888, it serves over <strong>950,000 customers</strong> across an area of 1.9 million Oregonians, with a combined generating capacity of more than <strong>3,300 MW</strong> spanning hydropower, wind, solar, battery storage, and thermal resources.</p>
+    <p style="margin-top:0.6rem;">Oregon's 2021 clean electricity law requires the state's largest retail electricity providers to cut power-sector greenhouse-gas emissions at least <strong>80% below baseline levels by 2030</strong> and reach <strong>100% clean electricity by 2040</strong> — the primary driver behind PGE's aggressive renewables buildout.</p>
+  </div>
+
+  <div class="overview-card">
+    <div class="overview-card-title">⚡ Strategic Objectives</div>
+    <ul class="overview-list">
+      <li>Secure least-cost, least-risk resources via 2023 All-Source RFP, PPA procurement, and 2025 RFP — the largest clean energy acquisition in company history</li>
+      <li>Capture federal tax credits to reduce project costs and support customer affordability</li>
+      <li>Meet surging industrial load growth: <strong>10% CAGR</strong> from 2020–2025, forecast to continue through 2030</li>
+      <li>Finalize ~2,500 MW of additional renewables &amp; storage from 2025 RFP by end of Q3 2026, targeting 2028–2029 CODs</li>
+    </ul>
+  </div>
+
+  <div class="overview-card">
+    <div class="overview-card-title">🏭 Load Growth Drivers</div>
+    <ul class="overview-list">
+      <li><strong>Data Centers:</strong> 5 contracts executed in 2025–2026 for <strong>430 MW</strong> of load</li>
+      <li><strong>Industrial:</strong> 10% compounded annual demand growth, expected to sustain through 2030</li>
+      <li>Capacity needs of <strong>1.14 GW summer</strong> and <strong>1.0 GW winter</strong> by 2030</li>
+      <li>Up to <strong>2.5 GW nameplate</strong> of clean energy assets needed by 2030</li>
+    </ul>
+  </div>
+
+  <div class="overview-card">
+    <div class="overview-card-title">🌬️ Wind Fleet Highlights</div>
+    <ul class="overview-list">
+      <li><strong>Biglow Canyon</strong> — 450 MW, Sherman Co., OR (2007–2010)</li>
+      <li><strong>Tucannon River</strong> — 267 MW, Columbia/Garfield Co., WA (2014)</li>
+      <li><strong>Wheatridge</strong> — 300 MW wind total, PGE share 100 MW, Morrow Co., OR (2020)</li>
+      <li><strong>Clearwater</strong> — 311 MW PGE share, Rosebud Co., MT (2024)</li>
+      <li>PacifiCorp acquisition adds <strong>Goodnoe Hills</strong> (94 MW) &amp; <strong>Marengo I+II</strong> (234 MW)</li>
+    </ul>
+  </div>
+
+  <div class="overview-card">
+    <div class="overview-card-title">☀️ Solar Fleet Highlights</div>
+    <ul class="overview-list">
+      <li><strong>Wheatridge Solar Ph.1</strong> — 50 MW operational (2022), co-located with wind &amp; BESS</li>
+      <li><strong>Biglow Optimization</strong> — 125 MW PGE-owned, ~$540M investment, est. late 2027</li>
+      <li><strong>Wheatridge Expansion</strong> — 240 MW total (PGE: 110 MW + 130 MW PPA), est. late 2027; ~$490M PGE investment</li>
+    </ul>
+  </div>
+
+  <div class="overview-card">
+    <div class="overview-card-title">🔋 BESS Fleet Highlights</div>
+    <ul class="overview-list">
+      <li><strong>Seaside</strong> — 200 MW / 800 MWh, N. Portland, PGE-owned (Jul 2025)</li>
+      <li><strong>Sundial</strong> — 200 MW / 800 MWh, Troutdale, 20-yr capacity agmt. (Dec 2024)</li>
+      <li><strong>Constable</strong> — 75 MW, Hillsboro, PGE-owned (Dec 2024)</li>
+      <li><strong>Coffee Creek</strong> — 17 MW, Wilsonville, PGE-owned (2024)</li>
+      <li>Pipeline: <strong>Meadowlark, Biglow BESS, Wheatridge BESS, Nottingham</strong> — ~590 MW PGE share by 2027–2028</li>
+    </ul>
+  </div>
+
+  <div class="overview-card overview-card--wide">
+    <div class="overview-card-title">💰 Capital Investment</div>
+    <div class="capex-bar-wrap">
+      <div class="capex-row">
+        <span class="capex-year">2024</span>
+        <div class="capex-bar-bg"><div class="capex-bar" style="width:90%"><span>$1,262M (actual)</span></div></div>
+      </div>
+      <div class="capex-row">
+        <span class="capex-year">2025</span>
+        <div class="capex-bar-bg"><div class="capex-bar" style="width:79%"><span>$1,100–1,400M (projected)</span></div></div>
+      </div>
+      <div class="capex-row">
+        <span class="capex-year">2028</span>
+        <div class="capex-bar-bg"><div class="capex-bar capex-bar--pipeline" style="width:100%"><span>$1,400M+ (BESS-heavy)</span></div></div>
+      </div>
+    </div>
+    <p style="font-size:0.74rem;color:var(--text-muted);margin-top:0.75rem;">Investments support grid modernization, resiliency, customer growth, renewable integration, and wildfire risk mitigation. Dedicated BESS lines grow from ~$165M in 2025 to $420M+ by 2028.</p>
+  </div>
+
+</div>
+
+<div class="section-label">Site Map — Wind, Solar & BESS</div>
+
+<div class="map-legend">
+  <span><span class="legend-dot" style="background:#2da44e;"></span>Wind — PGE Owned</span>
+  <span><span class="legend-dot" style="background:#58a6ff;"></span>Wind — Co-owned / PPA</span>
+  <span><span class="legend-dot" style="background:#f0c040;"></span>Solar PV — Operational</span>
+  <span><span class="legend-dot" style="background:#e06cdc;"></span>Solar PV — Pipeline (2027)</span>
+  <span><span class="legend-dot" style="background:#ff6b6b;"></span>BESS — Operational</span>
+  <span><span class="legend-dot" style="background:#ff9f43;"></span>BESS — Pipeline (2027–28)</span>
+</div>
+
+<div id="map"></div>
+
+<script>
+(function() {
+  var map = L.map('map', { center: [45.5, -119.5], zoom: 6 });
+
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/">CARTO</a>',
+    maxZoom: 14
+  }).addTo(map);
+
+  function makeIcon(color, shape) {
+    if (shape === 'diamond') {
+      return L.divIcon({
+        className: '',
+        html: '<svg width="26" height="26" viewBox="0 0 26 26" xmlns="http://www.w3.org/2000/svg">'
+          + '<polygon points="13,1 25,13 13,25 1,13" fill="' + color + '" opacity="0.95"/>'
+          + '<circle cx="13" cy="13" r="4" fill="white" opacity="0.9"/>'
+          + '</svg>',
+        iconSize: [26, 26], iconAnchor: [13, 13], popupAnchor: [0, -16]
+      });
+    }
+    if (shape === 'square') {
+      return L.divIcon({
+        className: '',
+        html: '<svg width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">'
+          + '<rect x="2" y="2" width="20" height="20" rx="3" fill="' + color + '" opacity="0.95"/>'
+          + '<circle cx="12" cy="12" r="4" fill="white" opacity="0.9"/>'
+          + '</svg>',
+        iconSize: [24, 24], iconAnchor: [12, 12], popupAnchor: [0, -15]
+      });
+    }
+    return L.divIcon({
+      className: '',
+      html: '<svg width="28" height="36" viewBox="0 0 28 36" xmlns="http://www.w3.org/2000/svg">'
+        + '<path d="M14 0C6.268 0 0 6.268 0 14c0 9.333 14 22 14 22S28 23.333 28 14C28 6.268 21.732 0 14 0z" fill="' + color + '" opacity="0.95"/>'
+        + '<circle cx="14" cy="14" r="5.5" fill="white" opacity="0.9"/>'
+        + '</svg>',
+      iconSize: [28, 36], iconAnchor: [14, 36], popupAnchor: [0, -38]
+    });
+  }
+
+  // WIND sites — pin markers
+  var windSites = [
+    {
+      lat: 45.6490325, lng: -120.6100845, color: '#2da44e', shape: 'pin',
+      title: 'Biglow Canyon Wind Farm',
+      location: 'Sherman County, OR', cod: '2007–2010 (3 phases)',
+      turbines: '76× Vestas V82/1650 (Ph.1)<br>141× Siemens SWT-2.3-93 (Ph.2+3)',
+      rotor: '82 m (Ph.1) / 93 m (Ph.2+3)', capacity: '450 MW (total site)',
+      pge: '450 MW — PGE Owned &amp; Operated'
+    },
+    {
+      lat: 46.4212622, lng: -118.0267045, color: '#2da44e', shape: 'pin',
+      title: 'Tucannon River Wind Farm',
+      location: 'Columbia/Garfield Co., WA', cod: '2014',
+      turbines: '116× Siemens SWT-2.3-108',
+      rotor: '108 m', capacity: '267 MW',
+      pge: '267 MW — PGE Owned'
+    },
+    {
+      lat: 45.559491, lng: -119.621412, color: '#58a6ff', shape: 'pin',
+      title: 'Wheatridge Renewable Energy Facility (Wind)',
+      location: 'Morrow County, OR', cod: '2020',
+      turbines: '107× GE 2.5-127<br>13× GE 2.3-116',
+      rotor: '127 m / 116 m', capacity: '300 MW wind (total site)',
+      pge: '100 MW — Co-owned w/ NextEra'
+    },
+    {
+      lat: 46.8134711, lng: -106.006563, color: '#58a6ff', shape: 'pin',
+      title: 'Clearwater Wind Energy Center',
+      location: 'Rosebud/Custer/Garfield Co., MT', cod: 'Jan 2024',
+      turbines: '112× GE 2.8-127 (PGE portion)',
+      rotor: '127 m', capacity: '775 MW (total site)',
+      pge: '311 MW — 208 MW owned + 103 MW PPA'
+    }
+  ];
+
+  windSites.forEach(function(s) {
+    var html = '<div class="popup-title">🌬 ' + s.title + '</div>'
+      + '<div class="popup-row"><span class="popup-label">Location</span><span class="popup-val">' + s.location + '</span></div>'
+      + '<div class="popup-row"><span class="popup-label">COD</span><span class="popup-val">' + s.cod + '</span></div>'
+      + '<div class="popup-row"><span class="popup-label">Turbines</span><span class="popup-val">' + s.turbines + '</span></div>'
+      + '<div class="popup-row"><span class="popup-label">Rotor Ø</span><span class="popup-val">' + s.rotor + '</span></div>'
+      + '<div class="popup-row"><span class="popup-label">Site Cap.</span><span class="popup-mw">' + s.capacity + '</span></div>'
+      + '<div class="popup-row"><span class="popup-label">PGE</span><span class="popup-val">' + s.pge + '</span></div>';
+    L.marker([s.lat, s.lng], { icon: makeIcon(s.color, 'pin') }).addTo(map).bindPopup(html, { maxWidth: 290 });
+  });
+
+  // SOLAR sites — diamond markers
+  var solarSites = [
+    {
+      lat: 45.559491, lng: -119.58, color: '#f0c040', shape: 'diamond',
+      title: 'Wheatridge Solar (Phase 1)',
+      location: 'Morrow County, OR', cod: 'Mar 2022',
+      tech: 'Utility-scale PV, co-located with wind',
+      capacity: '50 MW DC', pge: '50 MW — NextEra operated / PGE off-take', status: '✅ Operational'
+    },
+    {
+      lat: 45.6490325, lng: -120.57, color: '#e06cdc', shape: 'diamond',
+      title: 'Biglow Optimization Solar (Pipeline)',
+      location: 'Sherman County, OR', cod: 'Late 2027 (est.)',
+      tech: 'Utility-scale PV, co-located w/ wind + BESS',
+      capacity: '125 MW', pge: '125 MW — PGE Owned (~$540M)', status: '🔧 In Development'
+    },
+    {
+      lat: 45.52, lng: -119.65, color: '#e06cdc', shape: 'diamond',
+      title: 'Wheatridge Expansion Solar (Pipeline)',
+      location: 'Morrow County, OR', cod: 'Late 2027 (est.)',
+      tech: 'Utility-scale PV, co-located w/ BESS',
+      capacity: '240 MW total (PGE: 110 MW)', pge: '110 MW owned + 130 MW PPA (~$490M)', status: '🔧 In Development'
+    }
+  ];
+
+  solarSites.forEach(function(s) {
+    var html = '<div class="popup-title">☀ ' + s.title + '</div>'
+      + '<div class="popup-row"><span class="popup-label">Status</span><span class="popup-val">' + s.status + '</span></div>'
+      + '<div class="popup-row"><span class="popup-label">Location</span><span class="popup-val">' + s.location + '</span></div>'
+      + '<div class="popup-row"><span class="popup-label">COD</span><span class="popup-val">' + s.cod + '</span></div>'
+      + '<div class="popup-row"><span class="popup-label">Technology</span><span class="popup-val">' + s.tech + '</span></div>'
+      + '<div class="popup-row"><span class="popup-label">Capacity</span><span class="popup-mw">' + s.capacity + '</span></div>'
+      + '<div class="popup-row"><span class="popup-label">PGE</span><span class="popup-val">' + s.pge + '</span></div>';
+    L.marker([s.lat, s.lng], { icon: makeIcon(s.color, 'diamond') }).addTo(map).bindPopup(html, { maxWidth: 290 });
+  });
+
+  // BESS sites — square markers
+  var bessSites = [
+    {
+      lat: 45.615313, lng: -122.7811, color: '#ff6b6b', shape: 'square',
+      title: 'Seaside BESS',
+      location: 'North Portland, OR', cod: 'Jul 2025',
+      tech: 'Li-ion, 4-hour duration', capacity: '200 MW / 800 MWh',
+      pge: 'PGE Owned (BTA via Eolian, ~$360M)', status: '✅ Operational'
+    },
+    {
+      lat: 45.5605739, lng: -122.40798, color: '#ff6b6b', shape: 'square',
+      title: 'Sundial BESS (Troutdale)',
+      location: 'Troutdale, OR', cod: 'Dec 2024',
+      tech: 'Li-ion, 4-hour duration', capacity: '200 MW / 800 MWh',
+      pge: '20-yr capacity agreement (NextEra operated)', status: '✅ Operational'
+    },
+    {
+      lat: 45.5588027, lng: -122.94174, color: '#ff6b6b', shape: 'square',
+      title: 'Constable BESS',
+      location: 'Hillsboro, OR', cod: 'Dec 2024',
+      tech: 'Li-ion, 4-hour duration', capacity: '75 MW / 300 MWh',
+      pge: 'PGE Owned (EPC via Mortenson)', status: '✅ Operational'
+    },
+    {
+      lat: 45.3412581, lng: -122.7899, color: '#ff6b6b', shape: 'square',
+      title: 'Coffee Creek BESS',
+      location: 'Near Wilsonville, OR', cod: '2024',
+      tech: 'Li-ion battery storage', capacity: '17 MW',
+      pge: 'PGE Owned', status: '✅ Operational'
+    },
+    {
+      lat: 45.54, lng: -122.97, color: '#ff9f43', shape: 'square',
+      title: 'Meadowlark BESS (Pipeline)',
+      location: 'Washington County, OR', cod: 'Late 2027 (est.)',
+      tech: 'Li-ion, 4-hour duration', capacity: '200 MW',
+      pge: 'Third-party owned, long-term PPA', status: '🔧 In Development'
+    },
+    {
+      lat: 45.56, lng: -123.02, color: '#ff9f43', shape: 'square',
+      title: 'Nottingham BESS (Pipeline)',
+      location: 'Washington County, OR', cod: '2028 (est.)',
+      tech: 'Li-ion battery storage', capacity: '200 MW',
+      pge: '20-yr storage capacity agreement', status: '🔧 In Development'
+    },
+    {
+      lat: 45.6490325, lng: -120.63, color: '#ff9f43', shape: 'square',
+      title: 'Biglow Optimization BESS (Pipeline)',
+      location: 'Sherman County, OR', cod: 'Late 2027 (est.)',
+      tech: 'Co-located with 125 MW solar', capacity: '125 MW',
+      pge: 'PGE Owned (~$540M combined w/ solar)', status: '🔧 In Development'
+    },
+    {
+      lat: 45.535, lng: -119.64, color: '#ff9f43', shape: 'square',
+      title: 'Wheatridge Expansion BESS (Pipeline)',
+      location: 'Morrow County, OR', cod: 'Late 2027 (est.)',
+      tech: 'Co-located with 240 MW solar', capacity: '125 MW total (PGE: 65 MW)',
+      pge: 'Joint venture — PGE 65 MW, NextEra 60 MW', status: '🔧 In Development'
+    }
+  ];
+
+  bessSites.forEach(function(s) {
+    var html = '<div class="popup-title">🔋 ' + s.title + '</div>'
+      + '<div class="popup-row"><span class="popup-label">Status</span><span class="popup-val">' + s.status + '</span></div>'
+      + '<div class="popup-row"><span class="popup-label">Location</span><span class="popup-val">' + s.location + '</span></div>'
+      + '<div class="popup-row"><span class="popup-label">COD</span><span class="popup-val">' + s.cod + '</span></div>'
+      + '<div class="popup-row"><span class="popup-label">Technology</span><span class="popup-val">' + s.tech + '</span></div>'
+      + '<div class="popup-row"><span class="popup-label">Capacity</span><span class="popup-mw">' + s.capacity + '</span></div>'
+      + '<div class="popup-row"><span class="popup-label">PGE</span><span class="popup-val">' + s.pge + '</span></div>';
+    L.marker([s.lat, s.lng], { icon: makeIcon(s.color, 'square') }).addTo(map).bindPopup(html, { maxWidth: 290 });
+  });
+
+})();
+</script>
+
+<div class="section-label">Owned & Operated Wind Sites</div>
+
+<div class="note">
+  <strong>Note:</strong> Turbine specifications sourced from <a href="https://www.thewindpower.net" style="color:var(--accent3)">thewindpower.net</a> project pages and cross-referenced with USGS Wind Turbine Database (USWTDB), PGE press releases, and EIA data. Hub height data for some phases is behind paywall at thewindpower.net. PGE's "total wind" (≈1,390 MW) includes a mix of owned capacity and PPAs. Clearwater contributions via 103 MW PPA and 208 MW ownership.
+</div>
+
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr>
+      <th>Site Name</th>
+      <th>Location</th>
+      <th>COD</th>
+      <th>Turbine Make / Model</th>
+      <th>Turbine Count</th>
+      <th>Rotor Ø</th>
+      <th>Hub Ht.</th>
+      <th>Unit MW</th>
+      <th>Total Capacity</th>
+      <th>PGE Interest</th>
+      <th>Developer</th>
+      <th>Operator</th>
+    </tr>
+  </thead>
+  <tbody>
+
+    <!-- BIGLOW CANYON -->
+    <tr>
+      <td>
+        <span class="site-name">Biglow Canyon</span>
+        <span class="phase-tag">Ph. 1</span>
+      </td>
+      <td>
+        <div class="location-text">Sherman County, OR</div>
+        <div class="location-sub">45°39′N 120°37′W</div>
+      </td>
+      <td><span class="year-badge">2007</span></td>
+      <td>
+        <div class="turbine-model">Vestas V82/1650</div>
+      </td>
+      <td>76</td>
+      <td>82 m</td>
+      <td>~80 m*</td>
+      <td>1.65 MW</td>
+      <td class="mw-value">125.4 MW</td>
+      <td>
+        <span class="owned-tag">PGE Owned</span>
+      </td>
+      <td>Orion Energy LLC</td>
+      <td>Portland General Electric</td>
+    </tr>
+
+    <tr>
+      <td>
+        <span class="site-name">Biglow Canyon</span>
+        <span class="phase-tag">Ph. 2</span>
+      </td>
+      <td>
+        <div class="location-text">Sherman County, OR</div>
+        <div class="location-sub">45°39′N 120°37′W</div>
+      </td>
+      <td><span class="year-badge">2009</span></td>
+      <td>
+        <div class="turbine-model">Siemens SWT-2.3-93</div>
+      </td>
+      <td>65</td>
+      <td>93 m</td>
+      <td>~80 m*</td>
+      <td>2.3 MW</td>
+      <td class="mw-value">149.5 MW</td>
+      <td>
+        <span class="owned-tag">PGE Owned</span>
+      </td>
+      <td>Orion Energy LLC</td>
+      <td>Portland General Electric</td>
+    </tr>
+
+    <tr>
+      <td>
+        <span class="site-name">Biglow Canyon</span>
+        <span class="phase-tag">Ph. 3</span>
+      </td>
+      <td>
+        <div class="location-text">Sherman County, OR</div>
+        <div class="location-sub">45°39′N 120°37′W</div>
+      </td>
+      <td><span class="year-badge">2010</span></td>
+      <td>
+        <div class="turbine-model">Siemens SWT-2.3-93</div>
+      </td>
+      <td>76</td>
+      <td>93 m</td>
+      <td>~80 m*</td>
+      <td>2.3 MW</td>
+      <td class="mw-value">174.8 MW</td>
+      <td>
+        <span class="owned-tag">PGE Owned</span>
+      </td>
+      <td>Orion Energy LLC</td>
+      <td>Portland General Electric</td>
+    </tr>
+
+    <!-- TUCANNON -->
+    <tr>
+      <td>
+        <span class="site-name">Tucannon River</span>
+      </td>
+      <td>
+        <div class="location-text">Columbia/Garfield Co., WA</div>
+        <div class="location-sub">46°24′N 118°04′W</div>
+      </td>
+      <td><span class="year-badge">2014</span></td>
+      <td>
+        <div class="turbine-model">Siemens SWT-2.3-108</div>
+      </td>
+      <td>116</td>
+      <td>108 m</td>
+      <td>~80 m*</td>
+      <td>2.3 MW</td>
+      <td class="mw-value">266.8 MW</td>
+      <td>
+        <span class="owned-tag">PGE Owned</span>
+      </td>
+      <td>Puget Sound Energy / RES</td>
+      <td>Portland General Electric / RES</td>
+    </tr>
+
+    <!-- WHEATRIDGE -->
+    <tr>
+      <td>
+        <span class="site-name">Wheatridge</span>
+        <span class="phase-tag">Part 1</span>
+      </td>
+      <td>
+        <div class="location-text">Morrow County, OR</div>
+        <div class="location-sub">45°33′N 119°35′W</div>
+      </td>
+      <td><span class="year-badge">2020</span></td>
+      <td>
+        <div class="turbine-model">GE 2.5-127</div>
+        <div class="turbine-count">(GE Vernova 2MW Platform)</div>
+      </td>
+      <td>107</td>
+      <td>127 m</td>
+      <td>89–90 m</td>
+      <td>2.5 MW</td>
+      <td class="mw-value">269.6 MW</td>
+      <td>
+        <span class="co-tag">Co-owned</span>
+        <div class="mw-note">PGE: 100 MW<br>NextEra: 200 MW<br>Total site: 300 MW wind</div>
+      </td>
+      <td>NextEra Energy Resources</td>
+      <td>NextEra Energy Resources</td>
+    </tr>
+
+    <tr>
+      <td>
+        <span class="site-name">Wheatridge</span>
+        <span class="phase-tag">Part 2</span>
+      </td>
+      <td>
+        <div class="location-text">Morrow County, OR</div>
+        <div class="location-sub">45°33′N 119°35′W</div>
+      </td>
+      <td><span class="year-badge">2020</span></td>
+      <td>
+        <div class="turbine-model">GE 2.3-116</div>
+        <div class="turbine-count">(GE Vernova 2MW Platform)</div>
+      </td>
+      <td>13</td>
+      <td>116 m</td>
+      <td>~90 m</td>
+      <td>2.3 MW</td>
+      <td class="mw-value">29.9 MW</td>
+      <td>
+        <span class="co-tag">Co-owned</span>
+      </td>
+      <td>NextEra Energy Resources</td>
+      <td>NextEra Energy Resources</td>
+    </tr>
+
+    <!-- CLEARWATER -->
+    <tr>
+      <td>
+        <span class="site-name">Clearwater Wind Energy Center</span>
+      </td>
+      <td>
+        <div class="location-text">Rosebud / Custer / Garfield Co., MT</div>
+        <div class="location-sub">46°49′N 106°00′W</div>
+      </td>
+      <td><span class="year-badge">2024</span></td>
+      <td>
+        <div class="turbine-model">GE 2.8-127</div>
+        <div class="turbine-count">(GE Vernova 2MW Platform)</div>
+      </td>
+      <td>112 <span style="font-size:0.7rem;color:var(--text-muted)">(PGE portion)</span></td>
+      <td>127 m</td>
+      <td>~90 m*</td>
+      <td>2.8 MW</td>
+      <td class="mw-value">311 MW</td>
+      <td>
+        <span class="owned-tag">208 MW owned</span>
+        <span class="ppa-tag">103 MW PPA</span>
+        <div class="mw-note">Total site: 775 MW<br>PGE share: 311 MW</div>
+      </td>
+      <td>NextEra Energy Resources</td>
+      <td>NextEra Energy Resources</td>
+    </tr>
+
+    <!-- TOTAL ROW -->
+    <tr class="total-row">
+      <td colspan="4" style="color:var(--text-muted);font-family:'IBM Plex Mono',monospace;font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;">
+        PGE Portfolio Total (Active Wind Sites)
+      </td>
+      <td style="font-family:'IBM Plex Mono',monospace;font-size:0.88rem;color:var(--text);">493</td>
+      <td colspan="3"></td>
+      <td class="mw-value">~1,390 MW<br><span style="font-size:0.7rem;color:var(--text-muted);font-weight:400;">(PGE share across all sites)</span></td>
+      <td colspan="3"></td>
+    </tr>
+
+  </tbody>
+</table>
+</div>
+
+<!-- PPA-only sites -->
+<div class="section-label">PPA-Only Wind Resources (Not PGE-Owned/Operated)</div>
+
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr>
+      <th>Site Name</th>
+      <th>Location</th>
+      <th>COD</th>
+      <th>Turbine Make / Model</th>
+      <th>Turbine Count</th>
+      <th>Unit MW</th>
+      <th>Total Capacity</th>
+      <th>PGE Relationship</th>
+      <th>Owner / Operator</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><span class="site-name">Klondike II</span></td>
+      <td><div class="location-text">Sherman County, OR</div></td>
+      <td><span class="year-badge">2007</span></td>
+      <td><div class="turbine-model">Siemens SWT-2.3-93</div></td>
+      <td>~44</td>
+      <td>2.3 MW</td>
+      <td class="mw-value">~101 MW</td>
+      <td><span class="ppa-tag">PPA</span></td>
+      <td>Iberdrola Renewables (Avangrid)</td>
+    </tr>
+    <tr>
+      <td><span class="site-name">Vansycle Ridge</span></td>
+      <td><div class="location-text">Umatilla County, OR</div></td>
+      <td><span class="year-badge">~2002</span></td>
+      <td><div class="turbine-model">Various (GE/Vestas)</div></td>
+      <td>—</td>
+      <td>—</td>
+      <td class="mw-value">—</td>
+      <td><span class="ppa-tag">PPA</span></td>
+      <td>Third party</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<!-- SOLAR PV -->
+<div class="section-label">Solar PV Projects</div>
+
+<div class="note">
+  <strong>Note:</strong> Wheatridge Phase 1 solar (50 MW) is co-located with the existing wind farm and operated by NextEra. Biglow Optimization and Wheatridge Expansion are both in development targeting late 2027 commercial operation. PV module and inverter OEM details are not yet publicly confirmed for pipeline projects.
+</div>
+
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr>
+      <th>Site Name</th>
+      <th>Location</th>
+      <th>Status / COD</th>
+      <th>AC Capacity</th>
+      <th>DC Capacity</th>
+      <th>Technology</th>
+      <th>Co-located</th>
+      <th>PGE Interest</th>
+      <th>Developer / Operator</th>
+      <th>Investment</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><span class="site-name">Wheatridge Solar</span><span class="phase-tag">Ph. 1</span></td>
+      <td><div class="location-text">Morrow County, OR</div><div class="location-sub">45°33′N 119°37′W</div></td>
+      <td><span class="year-badge">Mar 2022</span></td>
+      <td class="mw-value">50 MW</td>
+      <td class="mw-value">~60 MW DC</td>
+      <td><div class="turbine-model">Utility-scale PV</div><div class="turbine-count">Ground-mount, fixed-tilt</div></td>
+      <td>Wind + BESS</td>
+      <td><span class="co-tag">Co-owned</span><div class="mw-note">NextEra operated; PGE off-take</div></td>
+      <td>NextEra Energy Resources</td>
+      <td>—</td>
+    </tr>
+    <tr>
+      <td><span class="site-name">Biglow Optimization Solar</span><span class="phase-tag">Pipeline</span></td>
+      <td><div class="location-text">Sherman County, OR</div><div class="location-sub">45°39′N 120°37′W</div></td>
+      <td><span class="year-badge" style="background:rgba(224,108,220,0.15);border-color:rgba(224,108,220,0.3);color:#e06cdc;">Late 2027</span></td>
+      <td class="mw-value">125 MW</td>
+      <td class="mw-value">TBD</td>
+      <td><div class="turbine-model">Utility-scale PV</div><div class="turbine-count">Co-located w/ existing Biglow wind</div></td>
+      <td>Wind + BESS</td>
+      <td><span class="owned-tag">PGE Owned</span></td>
+      <td>BrightNight (reported developer)</td>
+      <td>~$540M (solar + BESS combined)</td>
+    </tr>
+    <tr>
+      <td><span class="site-name">Wheatridge Expansion Solar</span><span class="phase-tag">Pipeline</span></td>
+      <td><div class="location-text">Morrow County, OR</div><div class="location-sub">45°31′N 119°39′W</div></td>
+      <td><span class="year-badge" style="background:rgba(224,108,220,0.15);border-color:rgba(224,108,220,0.3);color:#e06cdc;">Late 2027</span></td>
+      <td class="mw-value">240 MW total<br><span style="font-size:0.72rem;color:var(--text-muted)">PGE: 110 MW</span></td>
+      <td class="mw-value">TBD</td>
+      <td><div class="turbine-model">Utility-scale PV</div><div class="turbine-count">Co-located w/ existing Wheatridge wind</div></td>
+      <td>Wind + BESS</td>
+      <td><span class="co-tag">Joint Venture</span><div class="mw-note">PGE: 110 MW<br>NextEra: 130 MW (PPA to PGE)</div></td>
+      <td>NextEra Energy Resources</td>
+      <td>~$490M (solar + BESS combined)</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<!-- BESS -->
+<div class="section-label">Battery Energy Storage Systems (BESS)</div>
+
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr>
+      <th>Site Name</th>
+      <th>Location</th>
+      <th>Status / COD</th>
+      <th>Power (MW)</th>
+      <th>Energy (MWh)</th>
+      <th>Duration</th>
+      <th>Technology</th>
+      <th>PGE Interest</th>
+      <th>Developer / EPC</th>
+      <th>Operator</th>
+    </tr>
+  </thead>
+  <tbody>
+    <!-- OPERATIONAL -->
+    <tr>
+      <td><span class="site-name">Seaside BESS</span></td>
+      <td><div class="location-text">North Portland, OR</div><div class="location-sub">45°36′N 122°46′W</div></td>
+      <td><span class="year-badge">Jul 2025</span></td>
+      <td class="mw-value">200 MW</td>
+      <td class="mw-value">800 MWh</td>
+      <td>4-hour</td>
+      <td><div class="turbine-model">Li-ion</div><div class="turbine-count">Grid-tied substation</div></td>
+      <td><span class="owned-tag">PGE Owned</span><div class="mw-note">Build-Transfer Agreement</div></td>
+      <td>Eolian, L.P.</td>
+      <td>Portland General Electric</td>
+    </tr>
+    <tr>
+      <td><span class="site-name">Sundial BESS</span></td>
+      <td><div class="location-text">Troutdale, OR</div><div class="location-sub">45°33′N 122°24′W</div></td>
+      <td><span class="year-badge">Dec 2024</span></td>
+      <td class="mw-value">200 MW</td>
+      <td class="mw-value">800 MWh</td>
+      <td>4-hour</td>
+      <td><div class="turbine-model">Li-ion</div><div class="turbine-count">Grid-tied substation</div></td>
+      <td><span class="ppa-tag">20-yr Capacity Agmt.</span></td>
+      <td>Eolian, L.P.</td>
+      <td>NextEra Energy Resources</td>
+    </tr>
+    <tr>
+      <td><span class="site-name">Constable BESS</span></td>
+      <td><div class="location-text">Hillsboro, OR</div><div class="location-sub">45°33′N 122°56′W</div></td>
+      <td><span class="year-badge">Dec 2024</span></td>
+      <td class="mw-value">75 MW</td>
+      <td class="mw-value">300 MWh</td>
+      <td>4-hour</td>
+      <td><div class="turbine-model">Li-ion</div><div class="turbine-count">Grid-tied substation</div></td>
+      <td><span class="owned-tag">PGE Owned</span><div class="mw-note">EPC Agreement</div></td>
+      <td>Mortenson Construction</td>
+      <td>Portland General Electric</td>
+    </tr>
+    <tr>
+      <td><span class="site-name">Coffee Creek BESS</span></td>
+      <td><div class="location-text">Near Wilsonville, OR</div><div class="location-sub">45°20′N 122°47′W</div></td>
+      <td><span class="year-badge">2024</span></td>
+      <td class="mw-value">17 MW</td>
+      <td class="mw-value">~68 MWh</td>
+      <td>4-hour</td>
+      <td><div class="turbine-model">Li-ion</div></td>
+      <td><span class="owned-tag">PGE Owned</span></td>
+      <td>—</td>
+      <td>Portland General Electric</td>
+    </tr>
+    <!-- PIPELINE -->
+    <tr>
+      <td><span class="site-name">Meadowlark BESS</span><span class="phase-tag">Pipeline</span></td>
+      <td><div class="location-text">Washington County, OR</div></td>
+      <td><span class="year-badge" style="background:rgba(255,159,67,0.12);border-color:rgba(255,159,67,0.3);color:#ff9f43;">Late 2027</span></td>
+      <td class="mw-value">200 MW</td>
+      <td class="mw-value">~800 MWh</td>
+      <td>4-hour (est.)</td>
+      <td><div class="turbine-model">Li-ion</div></td>
+      <td><span class="ppa-tag">Long-term PPA</span><div class="mw-note">Third-party owned</div></td>
+      <td>Third party (TBD)</td>
+      <td>Third party</td>
+    </tr>
+    <tr>
+      <td><span class="site-name">Biglow Optimization BESS</span><span class="phase-tag">Pipeline</span></td>
+      <td><div class="location-text">Sherman County, OR</div></td>
+      <td><span class="year-badge" style="background:rgba(255,159,67,0.12);border-color:rgba(255,159,67,0.3);color:#ff9f43;">Late 2027</span></td>
+      <td class="mw-value">125 MW</td>
+      <td class="mw-value">~500 MWh</td>
+      <td>4-hour (est.)</td>
+      <td><div class="turbine-model">Li-ion</div><div class="turbine-count">Co-located with 125 MW solar</div></td>
+      <td><span class="owned-tag">PGE Owned</span></td>
+      <td>BrightNight (reported)</td>
+      <td>Portland General Electric</td>
+    </tr>
+    <tr>
+      <td><span class="site-name">Wheatridge Expansion BESS</span><span class="phase-tag">Pipeline</span></td>
+      <td><div class="location-text">Morrow County, OR</div></td>
+      <td><span class="year-badge" style="background:rgba(255,159,67,0.12);border-color:rgba(255,159,67,0.3);color:#ff9f43;">Late 2027</span></td>
+      <td class="mw-value">125 MW total<br><span style="font-size:0.72rem;color:var(--text-muted)">PGE: 65 MW</span></td>
+      <td class="mw-value">~500 MWh total</td>
+      <td>4-hour (est.)</td>
+      <td><div class="turbine-model">Li-ion</div><div class="turbine-count">Co-located with 240 MW solar</div></td>
+      <td><span class="co-tag">Joint Venture</span><div class="mw-note">PGE: 65 MW<br>NextEra: 60 MW</div></td>
+      <td>NextEra Energy Resources</td>
+      <td>NextEra Energy Resources</td>
+    </tr>
+    <tr>
+      <td><span class="site-name">Nottingham BESS</span><span class="phase-tag">Pipeline</span></td>
+      <td><div class="location-text">Washington County, OR</div></td>
+      <td><span class="year-badge" style="background:rgba(255,159,67,0.12);border-color:rgba(255,159,67,0.3);color:#ff9f43;">2028</span></td>
+      <td class="mw-value">200 MW</td>
+      <td class="mw-value">~800 MWh</td>
+      <td>4-hour (est.)</td>
+      <td><div class="turbine-model">Li-ion</div></td>
+      <td><span class="ppa-tag">20-yr Capacity Agmt.</span></td>
+      <td>Third party (TBD)</td>
+      <td>Third party</td>
+    </tr>
+    <!-- TOTAL -->
+    <tr class="total-row">
+      <td colspan="3" style="color:var(--text-muted);font-family:'IBM Plex Mono',monospace;font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;">
+        BESS Total — Operational
+      </td>
+      <td class="mw-value">492 MW</td>
+      <td class="mw-value">~1,968 MWh</td>
+      <td colspan="5"></td>
+    </tr>
+    <tr class="total-row">
+      <td colspan="3" style="color:var(--text-muted);font-family:'IBM Plex Mono',monospace;font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;">
+        BESS Total — Pipeline (PGE share)
+      </td>
+      <td class="mw-value">~590 MW</td>
+      <td class="mw-value">~2,360 MWh</td>
+      <td colspan="5" style="color:var(--text-muted);font-size:0.72rem;">Est. COD 2027–2028; subject to OPUC approval</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<!-- References -->
+<div class="section-label ref-section">Sources & References</div>
+
+<ol class="ref-list">
+  <li>
+    <span class="ref-source">thewindpower.net</span>
+    <a href="https://www.thewindpower.net/windfarm_en_3123_biglow-canyon.php" target="_blank">Biglow Canyon — Wind Farm Detail</a>
+  </li>
+  <li>
+    <span class="ref-source">thewindpower.net</span>
+    <a href="https://www.thewindpower.net/windfarm_en_20907_tucannon-river-wind-project.php" target="_blank">Tucannon River Wind Project — Wind Farm Detail</a>
+  </li>
+  <li>
+    <span class="ref-source">thewindpower.net</span>
+    <a href="https://www.thewindpower.net/windfarm_en_32878_wheatridge.php" target="_blank">Wheatridge — Wind Farm Detail</a>
+  </li>
+  <li>
+    <span class="ref-source">thewindpower.net</span>
+    <a href="https://www.thewindpower.net/windfarm_en_41792_clearwater-wind-east.php" target="_blank">Clearwater Wind East — Wind Farm Detail</a>
+  </li>
+  <li>
+    <span class="ref-source">USGS / DOE / LBNL</span>
+    <a href="https://energy.usgs.gov/uswtdb/viewer/" target="_blank">U.S. Wind Turbine Database (USWTDB) — Viewer &amp; Downloads</a>
+  </li>
+  <li>
+    <span class="ref-source">PGE Press Release</span>
+    <a href="https://investors.portlandgeneral.com/news-releases/news-release-details/pge-announces-completion-tucannon-river-wind-farm" target="_blank">PGE Announces Completion of Tucannon River Wind Farm (2014)</a>
+  </li>
+  <li>
+    <span class="ref-source">PGE Press Release</span>
+    <a href="https://portlandgeneral.com/news/2022-10-25-pge-procures-311-megawatts-from-clearwater-wind-project-in-montana" target="_blank">PGE Procures 311 MW from Clearwater Wind Project in Montana (2022)</a>
+  </li>
+  <li>
+    <span class="ref-source">PGE Investor Release</span>
+    <a href="https://investors.portlandgeneral.com/news-releases/news-release-details/pges-largest-renewable-energy-project-complete" target="_blank">PGE's Largest Renewable Energy Project Complete — Biglow Canyon (2010)</a>
+  </li>
+  <li>
+    <span class="ref-source">Wikipedia</span>
+    <a href="https://en.wikipedia.org/wiki/Wheatridge_Renewable_Energy_Facility" target="_blank">Wheatridge Renewable Energy Facility</a>
+  </li>
+  <li>
+    <span class="ref-source">Power Magazine</span>
+    <a href="https://www.powermag.com/oregon-customers-benefit-as-pges-eastern-montana-wind-farm-helps-set-records/" target="_blank">Oregon Customers Benefit as PGE's Eastern Montana Wind Farm Helps Set Records (2024)</a>
+  </li>
+  <li>
+    <span class="ref-source">PGE Website</span>
+    <a href="https://portlandgeneral.com/about/who-we-are/innovative-energy/wheatridge-renewable-energy-facility" target="_blank">Wheatridge Renewable Energy Facility — Solar &amp; BESS Detail</a>
+  </li>
+  <li>
+    <span class="ref-source">PGE Press Release</span>
+    <a href="https://portlandgeneral.com/news/2025-08-pge-energizes-475-mw-of-battery-energy-storage-to-boost-grid" target="_blank">PGE Energizes 475 MW of Battery Energy Storage (Aug 2025)</a>
+  </li>
+  <li>
+    <span class="ref-source">Energy-Storage.news</span>
+    <a href="https://www.energy-storage.news/portland-general-electric-completes-over-1-9gwh-of-bess-projects-in-oregon/" target="_blank">PGE Completes Over 1.9 GWh of BESS Projects in Oregon (Aug 2025)</a>
+  </li>
+  <li>
+    <span class="ref-source">PGE Investor Release / PR Newswire</span>
+    <a href="https://investors.portlandgeneral.com/news-releases/news-release-details/portland-general-electric-announces-acquisition-washington-state" target="_blank">PGE 2025 Financial Results &amp; Pipeline Projects (Feb 2026)</a>
+  </li>
+  <li>
+    <span class="ref-source">Daily Energy Insider</span>
+    <a href="https://dailyenergyinsider.com/news/51387-portland-general-electric-finalizes-agreements-for-1000-mw-of-clean-energy-battery-storage/" target="_blank">PGE Finalizes 1,000 MW Clean Energy &amp; Storage Agreements (Mar 2026)</a>
+  </li>
+  <li>
+    <span class="ref-source">SEC / PGE Form 8-K</span>
+    <a href="https://www.sec.gov/Archives/edgar/data/0000784977/000078497725000016/a2024q4ex991-pressrelease.htm" target="_blank">PGE Q4 2024 Earnings Press Release — Constable BESS Details</a>
+  </li>
+</ol>
+
+<div style="margin-top:1.5rem;font-size:0.7rem;color:var(--text-dim);font-family:'IBM Plex Mono',monospace;">
+  * Hub heights marked with asterisk are estimated / partially gated behind thewindpower.net premium access. USWTDB viewer can confirm precise coordinates and hub height per turbine point. Last updated June 2026.
+</div>
+
+</body>
+</html>
